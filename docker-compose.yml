@@ -1,0 +1,93 @@
+services:
+  postgis:
+    image: postgis/postgis:18-3.6
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-mudrock}
+      POSTGRES_USER: ${POSTGRES_USER:-mudrock}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ./sql/init/01_trails_mvt.sql:/docker-entrypoint-initdb.d/20_trails_mvt.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=\"$${POSTGRES_PASSWORD}\" psql -X -h 127.0.0.1 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\" -v ON_ERROR_STOP=1 -c \"SELECT public.postgis_lib_version(), 'public.trails_mvt(integer,integer,integer,jsonb)'::regprocedure\" >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 15s
+
+  martin:
+    image: ghcr.io/maplibre/martin:latest
+    restart: unless-stopped
+    depends_on:
+      postgis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-mudrock}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgis:5432/${POSTGRES_DB:-mudrock}
+    command: ["--config", "/etc/martin/martin.yaml"]
+    ports:
+      - "127.0.0.1:${MARTIN_PORT:-3000}:3000"
+    volumes:
+      - ./martin/martin.yaml:/etc/martin/martin.yaml:ro
+
+  web-worker:
+    build:
+      context: .
+      dockerfile: docker/worker/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      martin:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8787}:8787"
+    environment:
+      MARTIN_PUBLIC_URL: ${MARTIN_PUBLIC_URL:-/tiles}
+      MARTIN_INTERNAL_URL: ${MARTIN_INTERNAL_URL:-http://martin:3000}
+      ENABLE_TILE_PROXY: ${ENABLE_TILE_PROXY:-true}
+      DEFAULT_CENTER: ${DEFAULT_CENTER:-2.3522,48.8566}
+      DEFAULT_ZOOM: ${DEFAULT_ZOOM:-12}
+      WRANGLER_SEND_METRICS: "false"
+    command:
+      - sh
+      - -c
+      - >-
+        exec ./node_modules/.bin/wrangler dev --ip 0.0.0.0
+        --var "MARTIN_PUBLIC_URL:$$MARTIN_PUBLIC_URL"
+        --var "MARTIN_INTERNAL_URL:$$MARTIN_INTERNAL_URL"
+        --var "ENABLE_TILE_PROXY:$$ENABLE_TILE_PROXY"
+        --var "DEFAULT_CENTER:$$DEFAULT_CENTER"
+        --var "DEFAULT_ZOOM:$$DEFAULT_ZOOM"
+    volumes:
+      - ./apps/web:/app/apps/web:ro
+      - ./src/worker.js:/app/src/worker.js:ro
+      - ./wrangler.toml:/app/wrangler.toml:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/api/config').then(r => { if (!r.ok) process.exit(1); }).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  osm-tools:
+    build:
+      context: .
+      dockerfile: docker/osm-tools/Dockerfile
+    profiles: ["tools"]
+    depends_on:
+      postgis:
+        condition: service_healthy
+    environment:
+      PGHOST: postgis
+      PGPORT: "5432"
+      PGDATABASE: ${POSTGRES_DB:-mudrock}
+      PGUSER: ${POSTGRES_USER:-mudrock}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      GEOFABRIK_BASE_URL: ${GEOFABRIK_BASE_URL:-https://download.geofabrik.de/europe/france/ile-de-france}
+      GEOFABRIK_PBF_NAME: ${GEOFABRIK_PBF_NAME:-ile-de-france-latest.osm.pbf}
+      GEOFABRIK_PBF_URLS: ${GEOFABRIK_PBF_URLS:-}
+    volumes:
+      - osm_data:/work
+
+volumes:
+  postgres_data:
+  osm_data:

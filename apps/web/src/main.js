@@ -1,0 +1,95 @@
+import { bindFilters, tileUrl } from "./filters.js";
+
+const status = document.querySelector("#status");
+const layerId = "trails-lines";
+let map;
+
+async function start() {
+  if (!window.maplibregl) throw new Error("La bibliothèque cartographique est inaccessible. Vérifiez votre connexion.");
+  const response = await fetch("/api/config");
+  if (!response.ok) throw new Error("La configuration de la carte est indisponible.");
+  const config = await response.json();
+
+  map = new maplibregl.Map({
+    container: "map",
+    center: config.center,
+    zoom: config.zoom,
+    style: {
+      version: 8,
+      sources: {
+        osm: {
+          type: "raster",
+          tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+          tileSize: 256,
+          maxzoom: 19,
+          attribution: 'Données de terrain · &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+        },
+      },
+      layers: [
+        { id: "background", type: "background", paint: { "background-color": "#e4e9dc" } },
+        { id: "osm", type: "raster", source: "osm" },
+      ],
+    },
+  });
+  map.addControl(new maplibregl.NavigationControl(), "bottom-right");
+  let tileError = false;
+  map.on("error", (event) => {
+    console.error("Erreur cartographique", event.error);
+    tileError = true;
+    status.textContent = "Une ressource cartographique est inaccessible. Vérifiez Martin et votre connexion.";
+    status.classList.add("error");
+  });
+  map.on("load", () => {
+    map.addSource("trails", { type: "vector", tiles: [tileUrl(config.martinUrl)], minzoom: 0, maxzoom: 22 });
+    map.addLayer({
+      id: layerId,
+      type: "line",
+      source: "trails",
+      "source-layer": "trails",
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: {
+        "line-color": ["match", ["get", "highway"],
+          "track", "#b86435", "path", "#275d49", "footway", "#397db1",
+          "bridleway", "#9259a3", "#6f756c"],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 8, 1.5, 15, 3.5],
+        "line-opacity": 0.9,
+      },
+    });
+    const unbind = bindFilters(map, config.martinUrl, () => {
+      tileError = false;
+      status.classList.remove("error");
+      status.textContent = "Chargement des chemins…";
+    });
+    map.once("remove", unbind);
+    map.on("click", layerId, (event) => {
+      const feature = event.features[0];
+      const details = document.createElement("dl");
+      for (const [label, value] of [
+        ["Nom", feature.properties.name], ["Type", feature.properties.highway],
+        ["Surface", feature.properties.surface], ["Difficulté", feature.properties.sac_scale],
+        ["Accès", feature.properties.access], ["ID OSM", feature.properties.osm_id ?? feature.id],
+      ]) {
+        const term = document.createElement("dt");
+        const description = document.createElement("dd");
+        term.textContent = label;
+        description.textContent = value == null || value === "" ? "Non renseigné" : String(value);
+        details.append(term, description);
+      }
+      new maplibregl.Popup().setLngLat(event.lngLat).setDOMContent(details).addTo(map);
+    });
+    map.on("mouseenter", layerId, () => { map.getCanvas().style.cursor = "pointer"; });
+    map.on("mouseleave", layerId, () => { map.getCanvas().style.cursor = ""; });
+    map.on("idle", () => {
+      if (tileError) return;
+      status.textContent = map.queryRenderedFeatures({ layers: [layerId] }).length
+        ? "Cliquez sur un chemin pour en savoir plus."
+        : "Aucun chemin visible ici avec ces filtres.";
+    });
+  });
+}
+
+start().catch((error) => {
+  console.error(error);
+  status.textContent = error.message || "Impossible de charger la carte.";
+  status.classList.add("error");
+});

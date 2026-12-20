@@ -1,0 +1,10 @@
+listen_addresses: 0.0.0.0:3000
+cache: disable
+postgres:
+  connection_string: ${DATABASE_URL}
+  pool_size: 10
+  auto_publish:
+    from_schemas:
+      - public
+    tables: false
+    functions: true

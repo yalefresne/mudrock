@@ -1,0 +1,11 @@
+*
+!docker/
+!docker/osm-tools/
+!docker/osm-tools/Dockerfile
+!osm/
+!osm/trails.lua
+!osm/update_trails.sh
+!docker/worker/
+!docker/worker/Dockerfile
+!package.json
+!package-lock.json
