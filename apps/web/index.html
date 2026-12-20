@@ -4,64 +4,92 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#172c25">
-  <title>mudrock</title>
+  <title>Mudrock</title>
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.15.0/dist/maplibre-gl.css">
   <link rel="stylesheet" href="/src/styles.css">
   <script defer src="https://unpkg.com/maplibre-gl@5.15.0/dist/maplibre-gl.js"></script>
   <script type="module" src="/src/main.js"></script>
 </head>
 <body>
+  <template id="share-control-template">
+    <div class="maplibregl-ctrl share-control">
+      <button type="button" class="share-button" aria-label="Partager cette vue" title="Partager cette vue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 16V3m-4 4 4-4 4 4M5 13v5a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-5"></path>
+        </svg>
+      </button>
+      <div class="share-notice" hidden>
+        <button type="button" class="share-close" aria-label="Fermer le message">×</button>
+        <p role="status" aria-live="polite"></p>
+        <label hidden>Copiez ce lien
+          <input type="text" readonly aria-label="Lien de partage">
+        </label>
+      </div>
+    </div>
+  </template>
   <main>
     <div id="map" aria-label="Carte interactive des sentiers"></div>
-    <aside class="panel" aria-label="Filtres de la carte">
-      <h1>Mudrock</h1>
-      <p class="intro">Chemins forestiers et itinéraires de randonnée, à portée de carte.</p>
-      <div class="place-search">
-        <label class="filter-label" for="place-search">RECHERCHER UN SECTEUR</label>
-        <input id="place-search" type="search" placeholder="Commune, forêt, lieu-dit…" autocomplete="off"
-          role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="place-results"
-          aria-describedby="place-help place-feedback" disabled>
-        <ul id="place-results" role="listbox" aria-label="Suggestions de lieux" hidden></ul>
-        <p id="place-feedback" role="status" aria-live="polite"></p>
-        <p id="place-help">Recherche OpenStreetMap via Photon</p>
-      </div>
-      <div class="divider"></div>
-      <div class="filter-label" id="highway-label">TYPE DE CHEMIN</div>
-      <div class="filter" data-filter="highway">
-        <div class="filter-control">
-          <div class="filter-chips"></div>
-          <button type="button" class="filter-toggle" aria-label="Choisir les types de chemin" aria-expanded="false" aria-controls="highway-options">
-            <span class="filter-placeholder">Tous les chemins</span><span class="filter-arrow" aria-hidden="true"></span>
-          </button>
+    <aside aria-label="Filtres de la carte">
+      <details class="panel" open>
+        <summary class="panel-summary">
+          <h1>Mudrock</h1>
+          <span class="visually-hidden">Afficher ou masquer le panneau</span>
+          <span class="panel-summary-arrow" aria-hidden="true"></span>
+        </summary>
+        <p class="intro">Chemins forestiers et itinéraires de randonnée, à portée de carte.</p>
+        <div class="place-search">
+          <label class="filter-label" for="place-search">RECHERCHER UN SECTEUR</label>
+          <input id="place-search" type="search" placeholder="Commune, forêt, lieu-dit…" autocomplete="off"
+            role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="place-results"
+            aria-describedby="place-help place-feedback" disabled>
+          <ul id="place-results" role="listbox" aria-label="Suggestions de lieux" hidden></ul>
+          <p id="place-feedback" role="status" aria-live="polite"></p>
+          <p id="place-help">Recherche OpenStreetMap via Photon</p>
         </div>
-        <div class="filter-options" id="highway-options" role="group" aria-labelledby="highway-label" hidden>
-          <label><input type="checkbox" value="track" checked> Chemin forestier · track</label>
-          <label><input type="checkbox" value="path" checked> Sentier · path</label>
-          <label><input type="checkbox" value="footway"> Chemin piéton · footway</label>
-          <label><input type="checkbox" value="bridleway"> Chemin équestre · bridleway</label>
-        </div>
-      </div>
-      <div class="filter-label" id="sac-scale-label">DIFFICULTÉ</div>
-      <div class="filter" data-filter="sac_scale">
-        <div class="filter-control">
-          <div class="filter-chips"></div>
-          <button type="button" class="filter-toggle" aria-label="Choisir les difficultés" aria-expanded="false" aria-controls="sac-scale-options">
-            <span class="filter-placeholder">Toutes les difficultés</span><span class="filter-arrow" aria-hidden="true"></span>
-          </button>
-        </div>
-        <div class="filter-options" id="sac-scale-options" role="group" aria-labelledby="sac-scale-label" hidden>
-          <label><input type="checkbox" value="hiking"> Randonnée</label>
-          <label><input type="checkbox" value="mountain_hiking"> Randonnée en montagne</label>
-          <label><input type="checkbox" value="demanding_mountain_hiking"> Montagne exigeante</label>
-        </div>
-      </div>
-      <div class="legend" aria-label="Légende">
-        <span><i class="swatch track"></i>Forestier</span>
-        <span><i class="swatch path"></i>Sentier</span>
-        <span><i class="swatch footway"></i>Piéton</span>
-        <span><i class="swatch bridleway"></i>Équestre</span>
-      </div>
-      <p id="status" role="status" aria-live="polite">Chargement de la carte…</p>
+        <details class="filters-panel" id="filters-panel" open>
+          <summary class="filters-summary">
+            <span>Filtres</span>
+            <span id="filter-count"></span>
+            <span class="filters-summary-arrow" aria-hidden="true"></span>
+          </summary>
+          <div class="filter-label" id="highway-label">TYPE DE CHEMIN</div>
+          <div class="filter" data-filter="highway">
+            <div class="filter-control">
+              <div class="filter-chips"></div>
+              <button type="button" class="filter-toggle" aria-label="Choisir les types de chemin" aria-expanded="false" aria-controls="highway-options">
+                <span class="filter-placeholder">Tous les chemins</span><span class="filter-arrow" aria-hidden="true"></span>
+              </button>
+            </div>
+            <div class="filter-options" id="highway-options" role="group" aria-labelledby="highway-label" hidden>
+              <label><input type="checkbox" value="track" checked> Chemin forestier · track</label>
+              <label><input type="checkbox" value="path" checked> Sentier · path</label>
+              <label><input type="checkbox" value="footway"> Chemin piéton · footway</label>
+              <label><input type="checkbox" value="bridleway"> Chemin équestre · bridleway</label>
+            </div>
+          </div>
+          <div class="filter-label" id="sac-scale-label">DIFFICULTÉ</div>
+          <div class="filter" data-filter="sac_scale">
+            <div class="filter-control">
+              <div class="filter-chips"></div>
+              <button type="button" class="filter-toggle" aria-label="Choisir les difficultés" aria-expanded="false" aria-controls="sac-scale-options">
+                <span class="filter-placeholder">Toutes les difficultés</span><span class="filter-arrow" aria-hidden="true"></span>
+              </button>
+            </div>
+            <div class="filter-options" id="sac-scale-options" role="group" aria-labelledby="sac-scale-label" hidden>
+              <label><input type="checkbox" value="hiking"> Randonnée</label>
+              <label><input type="checkbox" value="mountain_hiking"> Randonnée en montagne</label>
+              <label><input type="checkbox" value="demanding_mountain_hiking"> Montagne exigeante</label>
+            </div>
+          </div>
+          <div class="legend" aria-label="Légende">
+            <span><i class="swatch track"></i>Forestier</span>
+            <span><i class="swatch path"></i>Sentier</span>
+            <span><i class="swatch footway"></i>Piéton</span>
+            <span><i class="swatch bridleway"></i>Équestre</span>
+          </div>
+        </details>
+        <p id="status" role="status" aria-live="polite">Chargement de la carte…</p>
+      </details>
     </aside>
   </main>
 </body>

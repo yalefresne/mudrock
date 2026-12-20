@@ -13,8 +13,26 @@ export function selectedFilters() {
   ]));
 }
 
+export function availableFilters() {
+  return Object.fromEntries([...document.querySelectorAll(".filter")].map((field) => [
+    field.dataset.filter,
+    [...field.querySelectorAll("input[type=checkbox]")].map((input) => input.value),
+  ]));
+}
+
+export function restoreFilters(filters) {
+  for (const field of document.querySelectorAll(".filter")) {
+    const values = filters[field.dataset.filter];
+    if (values === undefined) continue;
+    for (const input of field.querySelectorAll("input[type=checkbox]")) {
+      input.checked = values.includes(input.value);
+    }
+  }
+}
+
 export function bindFilters(map, base, onChange) {
   const fields = [...document.querySelectorAll(".filter")];
+  const count = document.querySelector("#filter-count");
 
   function close(field) {
     field.querySelector(".filter-options").hidden = true;
@@ -22,8 +40,10 @@ export function bindFilters(map, base, onChange) {
   }
 
   function render() {
+    let total = 0;
     for (const field of fields) {
       const selected = [...field.querySelectorAll("input:checked")];
+      total += selected.length;
       const chips = field.querySelector(".filter-chips");
       chips.replaceChildren(...selected.map((input) => {
         const label = input.parentElement.textContent.trim();
@@ -42,6 +62,7 @@ export function bindFilters(map, base, onChange) {
       }));
       field.classList.toggle("has-selection", selected.length > 0);
     }
+    count.textContent = total ? `${total} actif${total > 1 ? "s" : ""}` : "Aucun filtre";
   }
 
   function update() {

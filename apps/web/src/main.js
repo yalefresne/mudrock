@@ -1,8 +1,10 @@
-import { bindFilters, selectedFilters, tileUrl } from "./filters.js";
+import { availableFilters, bindFilters, restoreFilters, selectedFilters, tileUrl } from "./filters.js";
 import { bindPlaceSearch } from "./search.js";
+import { createShareControl, readSharedState } from "./share.js";
 
 const status = document.querySelector("#status");
 const layerId = "trails-lines";
+document.querySelector("#filters-panel").open = !window.matchMedia("(max-width: 600px)").matches;
 let map;
 
 async function start() {
@@ -10,6 +12,9 @@ async function start() {
   const response = await fetch("/api/config");
   if (!response.ok) throw new Error("La configuration de la carte est indisponible.");
   const config = await response.json();
+  const shared = readSharedState(window.location.href, availableFilters());
+  restoreFilters(shared.filters);
+  if (shared.invalid) console.warn("Certains paramètres du lien partagé sont invalides.");
 
   let style;
   let basemapError = false;
@@ -29,8 +34,8 @@ async function start() {
 
   map = new maplibregl.Map({
     container: "map",
-    center: config.center,
-    zoom: config.zoom,
+    center: shared.center ?? config.center,
+    zoom: shared.zoom ?? config.zoom,
     style,
   });
   map.addControl(new maplibregl.NavigationControl(), "bottom-right");
@@ -46,6 +51,7 @@ async function start() {
     status.classList.add("error");
   });
   map.on("load", () => {
+    map.addControl(createShareControl(shared.invalid), "bottom-right");
     const unbindSearch = bindPlaceSearch(map);
     map.once("remove", unbindSearch);
     map.addSource("trails", {

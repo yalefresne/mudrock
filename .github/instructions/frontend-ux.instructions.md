@@ -1,0 +1,19 @@
+---
+description: Principes UX et accessibilité pour le frontend cartographique
+applyTo: "{apps/web/**/*.html,apps/web/**/*.css,apps/web/**/*.js}"
+---
+
+# UX du frontend
+
+- Donner la priorité à la carte, notamment sur mobile ; garder les commandes
+  lisibles et accessibles sans masquer inutilement le secteur consulté.
+- Préserver les repères visuels lors des changements d'état : par exemple, un
+  panneau replié conserve la largeur, les marges et la position de son titre et
+  de son contrôle ; seul son contenu se masque et sa hauteur diminue.
+- Conserver les recherches et filtres sélectionnés au repli. Utiliser des
+  contrôles sémantiques accessibles au clavier, avec un focus visible et un état
+  ouvert ou fermé identifiable sans dépendre uniquement de la couleur.
+- Vérifier sur mobile et ordinateur, à la souris ou au tactile et au clavier :
+  alignements avant/après, débordements, lisibilité de la carte et conservation
+  des sélections. Vérifier également les états de chargement, vide et erreur
+  lorsque la modification les concerne.
