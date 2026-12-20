@@ -13,3 +13,5 @@
   transaction. Ne jamais modifier les tables publiées pendant l'import.
 - Préserver le fichier source vérifié et les tables publiées en cas d'échec.
   Tester les filtres MVT, imports répétés et échecs avant livraison.
+- Documentation : contexte bref, contenu concis destiné aux développeurs et
+  sources cartographiques citées ; voir `.github/instructions/documentation.instructions.md`.

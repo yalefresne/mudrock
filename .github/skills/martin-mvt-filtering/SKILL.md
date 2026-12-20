@@ -10,4 +10,5 @@ description: Modifier ou vérifier les filtres dynamiques et les tuiles MVT expo
    transformation 3857 et le buffer MVT.
 3. Tester des tuiles avec et sans filtres, aucun résultat, coordonnées invalides
    et changement des données après swap ; vérifier le catalogue et le cache.
-4. Mettre à jour la documentation des paramètres et des attributs exposés.
+4. Mettre à jour la documentation concise des paramètres et attributs exposés ;
+   citer les sources des tags OSM conformément aux instructions de documentation.
