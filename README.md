@@ -119,6 +119,16 @@ distinguent les quatre types de chemins. Cliquer
 sur un chemin affiche ses attributs ; `osm_id` est l'identifiant MVT. Les
 relations de randonnée ne sont pas encore publiées comme couche MVT.
 
+La recherche de communes, forêts et lieux-dits utilise le service public
+[Photon](https://photon.komoot.io/) basé sur OpenStreetMap ; le texte saisi
+est transmis à ce service. Les suggestions commencent à trois caractères et
+les requêtes sont temporisées. Les résultats dépendent des lieux indexés et
+de leur nom dans OSM ; ils peuvent se trouver hors des régions importées et
+donc sans chemins disponibles. Le serveur public est destiné aux recherches
+très occasionnelles, sans garantie de disponibilité. Pour un usage régulier ou
+en production, remplacer `PHOTON_URL` dans `apps/web/src/search.js` par
+l'URL d'une instance Photon adaptée.
+
 Par défaut `MARTIN_PUBLIC_URL=/tiles` et `ENABLE_TILE_PROXY=true`. Le
 navigateur utilise le proxy de même origine ; le Worker ne relaie que
 `/tiles/trails_mvt/{z}/{x}/{y}` et les filtres autorisés. Il envoie

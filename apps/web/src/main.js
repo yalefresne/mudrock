@@ -1,4 +1,5 @@
 import { bindFilters, selectedFilters, tileUrl } from "./filters.js";
+import { bindPlaceSearch } from "./search.js";
 
 const status = document.querySelector("#status");
 const layerId = "trails-lines";
@@ -45,6 +46,8 @@ async function start() {
     status.classList.add("error");
   });
   map.on("load", () => {
+    const unbindSearch = bindPlaceSearch(map);
+    map.once("remove", unbindSearch);
     map.addSource("trails", {
       type: "vector",
       tiles: [tileUrl(config.martinUrl, selectedFilters())],
