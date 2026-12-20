@@ -24,3 +24,12 @@ applyTo: "{apps/web/**/*.html,apps/web/**/*.css,apps/web/**/*.js}"
   alignements avant/après, débordements, lisibilité de la carte et conservation
   des sélections. Vérifier également les états de chargement, vide et erreur
   lorsque la modification les concerne.
+
+## Learnings
+
+- Préserver le style des liens des pages légales défini dans
+  [`legal.css`](../../apps/web/src/legal.css) : pas de soulignement,
+  espacement fixe de `.01em` et contour de texte de `.3px`, clair au repos puis
+  de la couleur du texte au survol, au focus clavier et pour la page courante.
+  Ne pas remplacer cet effet par un changement de graisse, qui déplace le texte ;
+  conserver aussi le contour de focus visible.

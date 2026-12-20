@@ -20,6 +20,46 @@ test("configuration is public, valid and never exposes the upstream", async () =
   assert.equal((await worker.fetch(request("/api/config"), { ...env, DEFAULT_CENTER: ",48" })).status, 503);
 });
 
+test("legal configuration exposes only its public fields and marks missing values", async () => {
+  const result = await worker.fetch(request("/api/legal-config"), {
+    ...env,
+    LEGAL_HOST_DETAILS: "  Hébergeur de test  ",
+    LEGAL_EDITOR_ADDRESS: "Adresse publique",
+    PRIVATE_TOKEN: "secret",
+  });
+  assert.equal(result.headers.get("cache-control"), "no-store");
+  assert.deepEqual(await result.json(), {
+    editorAddress: "Adresse publique",
+    publicationDirector: "À préciser avant la mise en production.",
+    hostDetails: "Hébergeur de test",
+    logRetention: "À préciser avant la mise en production.",
+    contactRetention: "À préciser avant la mise en production.",
+    transferDetails: "À préciser avant la mise en production.",
+  });
+});
+
+test("legal URLs serve the map and legal content endpoints serve the corresponding documents", async () => {
+  const paths = [];
+  const assets = {
+    fetch: async (req) => {
+      const path = new URL(req.url).pathname;
+      paths.push(path);
+      return new Response(path, { headers: { "Content-Type": "text/html" } });
+    },
+  };
+  for (const [page, document] of [
+    ["/legal/", "/legal/"], ["/legal/cgu", "/legal/cgu"], ["/legal/donnees", "/legal/donnees"],
+  ]) {
+    const shell = await worker.fetch(request(page), { ...env, ASSETS: assets });
+    assert.equal(await shell.text(), "/");
+    const content = await worker.fetch(request(`/api/legal-page/${page.slice("/legal/".length)}`), { ...env, ASSETS: assets });
+    assert.equal(await content.text(), document);
+    assert.equal(content.headers.get("x-content-type-options"), "nosniff");
+  }
+  assert.deepEqual(paths, ["/", "/legal/", "/", "/legal/cgu", "/", "/legal/donnees"]);
+  assert.equal((await worker.fetch(request("/api/legal-page/unknown"), { ...env, ASSETS: assets })).status, 404);
+});
+
 test("proxy preserves valid filters and does not cache even an empty tile", async (t) => {
   let upstream;
   t.mock.method(globalThis, "fetch", async (url) => {

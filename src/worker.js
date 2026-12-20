@@ -1,5 +1,6 @@
 const HIGHWAYS = new Set(["track", "path", "footway", "bridleway"]);
 const SAC_SCALES = new Set(["hiking", "mountain_hiking", "demanding_mountain_hiking"]);
+const LEGAL_PAGES = new Set(["/legal/", "/legal/cgu", "/legal/donnees"]);
 
 function response(body, init = {}) {
   const headers = new Headers(init.headers);
@@ -26,6 +27,21 @@ function config(env) {
     throw new Error("Invalid public map configuration");
   }
   return { martinUrl: env.MARTIN_PUBLIC_URL, center, zoom };
+}
+
+function legalConfig(env) {
+  const fields = {
+    editorAddress: "LEGAL_EDITOR_ADDRESS",
+    publicationDirector: "LEGAL_PUBLICATION_DIRECTOR",
+    hostDetails: "LEGAL_HOST_DETAILS",
+    logRetention: "LEGAL_LOG_RETENTION",
+    contactRetention: "LEGAL_CONTACT_RETENTION",
+    transferDetails: "LEGAL_TRANSFER_DETAILS",
+  };
+  return Object.fromEntries(Object.entries(fields).map(([field, variable]) => [
+    field, typeof env[variable] === "string" && env[variable].trim()
+      ? env[variable].trim() : "À préciser avant la mise en production.",
+  ]));
 }
 
 async function tile(request, env, url) {
@@ -89,11 +105,25 @@ export default {
         return error("Map configuration unavailable", 503);
       }
     }
+    if (url.pathname === "/api/legal-config") {
+      return response(JSON.stringify(legalConfig(env)), {
+        headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+      });
+    }
+    if (url.pathname.startsWith("/api/legal-page/")) {
+      const legalPath = `/legal/${url.pathname.slice("/api/legal-page/".length)}`;
+      if (!LEGAL_PAGES.has(legalPath)) return error("Not found", 404);
+      const asset = await env.ASSETS.fetch(new Request(new URL(legalPath, url), request));
+      return response(asset.body, { status: asset.status, statusText: asset.statusText, headers: asset.headers });
+    }
     if (url.pathname === "/tiles" || url.pathname.startsWith("/tiles/")) {
       return tile(request, env, url);
     }
     if (url.pathname.startsWith("/api/")) return error("Not found", 404);
-    const asset = await env.ASSETS.fetch(request);
+    const assetRequest = LEGAL_PAGES.has(url.pathname)
+      ? new Request(new URL("/", url), request)
+      : request;
+    const asset = await env.ASSETS.fetch(assetRequest);
     return response(asset.body, { status: asset.status, statusText: asset.statusText, headers: asset.headers });
   },
 };

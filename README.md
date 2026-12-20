@@ -84,7 +84,7 @@ Pour déployer le Worker, configurer ses variables publiques dans
 ```sh
 docker compose run --rm --no-deps -e CLOUDFLARE_API_TOKEN \
   -e MARTIN_INTERNAL_URL=https://martin.example.com web-worker \
-  sh -c 'exec ./node_modules/.bin/wrangler deploy --var "MARTIN_INTERNAL_URL:$MARTIN_INTERNAL_URL"'
+  sh -c 'exec ./node_modules/.bin/wrangler deploy --keep-vars --var "MARTIN_INTERNAL_URL:$MARTIN_INTERNAL_URL"'
 ```
 
 Remplacer l'origine d'exemple. Les variables `.env` de Compose ne sont pas

@@ -4,7 +4,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; }
 #map { position: fixed; inset: 0; background: #e4e9dc; }
-.panel { position: absolute; top: 24px; left: 24px; width: 318px; max-height: calc(100dvh - 48px); overflow-y: auto; scrollbar-gutter: stable; padding: 27px; background: rgba(253, 253, 248, .97); border: 1px solid rgba(35, 58, 48, .1); border-radius: 6px; box-shadow: 0 12px 40px #1b302827; }
+.panel { position: absolute; top: 24px; left: 24px; width: 318px; max-height: calc(100dvh - 48px); overflow-y: auto; scrollbar-gutter: stable; padding: 24px; background: rgba(253, 253, 248, .97); border: 1px solid rgba(35, 58, 48, .1); border-radius: 6px; box-shadow: 0 12px 40px #1b302827; }
 .panel-summary { display: flex; align-items: center; gap: 16px; cursor: pointer; list-style: none; }
 .panel-summary::-webkit-details-marker { display: none; }
 .panel-summary:focus-visible { outline: 2px solid #618462; outline-offset: 4px; }
@@ -64,6 +64,26 @@ h1 em { color: #3a4c2c; font-weight: 400; }
 .track { background: #b86435; } .path { background: #275d49; } .footway { background: #397db1; } .bridleway { background: #9259a3; }
 #status { margin: 22px 0 0; padding-top: 14px; border-top: 1px solid #e5e9e1; color: #829287; font-size: 11px; line-height: 1.45; }
 #status.error { color: #a63e30; }
+.legal-links { display: flex; flex-wrap: wrap; gap: 5px 9px; margin-top: 12px; font-size: 11px; }
+.legal-links a { color: #425f4c; letter-spacing: .01em; text-decoration: none; -webkit-text-stroke: .3px #dfe7dc; }
+.legal-links a:hover, .legal-links a:focus-visible { -webkit-text-stroke: .3px currentColor; }
+.legal-links a:focus-visible { outline: 2px solid #618462; outline-offset: 2px; }
+.panel--legal { width: calc(100vw - 48px); height: calc(100dvh - 48px); max-height: none; }
+.panel--legal .panel-summary { display: none; }
+.legal-header { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; padding-bottom: 20px; border-bottom: 1px solid #dfe7dc; }
+.legal-header[hidden], .legal-content[hidden] { display: none; }
+.legal-brand { color: #233a30; font: 600 39px/.98 "Montserrat", sans-serif; letter-spacing: -.035em; }
+.legal-header nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.legal-header a, .legal-content a { color: #275d49; letter-spacing: .01em; text-decoration: none; -webkit-text-stroke: .3px #dfe7dc; }
+.legal-header a:hover, .legal-header a:focus-visible, .legal-header [aria-current="page"],
+.legal-content a:hover, .legal-content a:focus-visible { -webkit-text-stroke: .3px currentColor; }
+.legal-header a:focus-visible, .legal-content a:focus-visible { outline: 2px solid #527b53; outline-offset: 3px; }
+.legal-content { max-width: 860px; margin: auto; line-height: 1.65; }
+.legal-content h1, .legal-content h2 { line-height: 1.2; }
+.legal-content h1 { margin: .67em 0; font: bold clamp(2rem, 6vw, 3rem)/1.2 "DM Sans", sans-serif; letter-spacing: normal; }
+.legal-content h2 { margin-top: 2em; font-size: 1.3rem; }
+.legal-content .notice { padding: 12px 16px; border-left: 4px solid #a76b30; background: #fff5e7; }
+.legal-open .maplibregl-ctrl-group, .legal-open .share-control { display: none; }
 .maplibregl-popup-content { padding: 14px; color: #31483d; font: 12px "DM Sans", sans-serif; }
 .maplibregl-popup-content dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0; }
 .maplibregl-popup-content dt { font-weight: 700; }
@@ -79,8 +99,13 @@ h1 em { color: #3a4c2c; font-weight: 400; }
 .share-notice label { display: block; margin-top: 8px; font-weight: 600; }
 .share-notice input { width: 100%; margin-top: 5px; padding: 7px; border: 1px solid #dfe7dc; border-radius: 3px; color: #31483d; font: inherit; }
 .share-close { position: absolute; top: 6px; right: 7px; width: 28px; height: 28px; border: 0; border-radius: 3px; background: transparent; color: #31483d; font-size: 20px; cursor: pointer; }
+@media (max-width: 700px) {
+  .panel--legal { height: calc(100dvh - 100px); }
+}
 @media (max-width: 600px) {
   .panel { top: 12px; left: 12px; right: 12px; width: auto; max-height: calc(100dvh - 24px); padding: 16px; }
+  .panel--legal { width: auto; height: calc(100dvh - 88px); max-height: none; }
+  .legal-brand { font-size: 27px; }
   h1 { font-size: 27px; } h1 br { display: none; }
   .intro { display: none; }
   .filters-panel { margin-top: 12px; padding-top: 10px; }

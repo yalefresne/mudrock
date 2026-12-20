@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Données et confidentialité · Mudrock</title>
+  <link rel="stylesheet" href="/src/legal.css">
+  <script type="module" src="/src/legal.js"></script>
+</head>
+<body>
+  <header><nav aria-label="Navigation"><a href="/">Retour à la carte</a><a href="/legal/">Mentions légales</a><a href="/legal/cgu">CGU</a><a href="/legal/donnees" aria-current="page">Données et confidentialité</a></nav></header>
+  <main>
+    <h1>Politique de données et confidentialité</h1>
+    <p>Dernière revue : 20 décembre 2026.</p>
+    <p class="notice">Certaines informations dépendent du déploiement et doivent être complétées et vérifiées avant la mise en production.</p>
+    <p id="legal-config-error" class="notice" role="status" hidden>Les informations configurées sont indisponibles. Réessayez ultérieurement ou contactez l’éditeur.</p>
+    <h2>Sources et attribution</h2>
+    <p>Les chemins proviennent de <a href="https://www.openstreetmap.org/copyright">© contributeurs OpenStreetMap</a>, via les extraits <a href="https://download.geofabrik.de/">Geofabrik</a>. Les données OSM sont disponibles sous <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License 1.0 (ODbL)</a>. La carte affiche leur attribution et un lien vers la licence.</p>
+    <p>Le fond utilise <a href="https://openfreemap.org/">OpenFreeMap</a>, avec des données © <a href="https://www.openmaptiles.org/">OpenMapTiles</a> et OpenStreetMap ; certains éléments à petite échelle proviennent de <a href="https://www.naturalearthdata.com/about/terms-of-use/">Natural Earth</a>. Le rendu utilise <a href="https://maplibre.org/">MapLibre GL JS</a>. La recherche utilise <a href="https://photon.komoot.io/">Photon</a> et des données OSM.</p>
+    <p>La réutilisation des données OSM, y compris commerciale, est soumise à l’attribution et aux autres conditions de l’ODbL. Selon les cas, l’utilisation publique d’une base dérivée implique son partage sous ODbL et l’accès à la base ou à ses modifications, conformément aux articles 4.4 et 4.6. Ces obligations ne rendent pas automatiquement toute image de carte ou tout logiciel soumis à l’ODbL. Les autres composants et services conservent leurs propres licences et conditions.</p>
+    <p>Aucune source Copernicus ou jeu directement sous Licence Ouverte Etalab n’est identifié dans cette version. Si de telles données sont ajoutées, leurs conditions et crédits propres seront vérifiés avant publication.</p>
+    <h2>Responsable et données traitées</h2>
+    <p>Yann Le Fresne est responsable des traitements mis en œuvre pour Mudrock. Contact : <a href="mailto:contact@mudrock.fr">contact@mudrock.fr</a>. Les coordonnées de l’éditeur figurent dans les <a href="/legal/">mentions légales</a>.</p>
+    <ul>
+      <li><strong>Accès et sécurité :</strong> les requêtes peuvent comprendre l’adresse IP, la date, les URL demandées, des informations techniques du navigateur et des journaux de sécurité. Elles servent à fournir et protéger le service, sur la base de l’intérêt légitime de l’éditeur à l’exploiter et à le sécuriser.</li>
+      <li><strong>Carte :</strong> les requêtes de tuiles révèlent les zones consultées et, pour les chemins, les filtres choisis. Le navigateur contacte directement OpenFreeMap ; les tuiles de chemins passent normalement par le Worker vers Martin. Une configuration en accès direct peut contacter Martin depuis le navigateur.</li>
+      <li><strong>Recherche :</strong> à partir de trois caractères, le texte saisi est envoyé à Photon avec les paramètres de recherche et les données techniques de connexion. N’y saisissez pas d’information sensible. Les résultats peuvent rester temporairement en mémoire dans la page.</li>
+      <li><strong>Partage :</strong> le lien généré contient centre, zoom et filtres. Lorsque vous le partagez, ces données sont accessibles aux destinataires et peuvent apparaître dans les journaux ou le service de partage choisi.</li>
+      <li><strong>Contact :</strong> si vous écrivez à l’éditeur, votre adresse, le contenu et les informations fournies servent à répondre, sur la base de l’intérêt légitime à traiter votre demande ; évitez d’envoyer des données sensibles inutiles.</li>
+    </ul>
+    <p>Le code actuel ne demande pas l’accès à la géolocalisation de l’appareil et ne crée pas de compte utilisateur. Une zone affichée ou partagée peut néanmoins révéler une localisation personnelle.</p>
+    <h2>Destinataires et services tiers</h2>
+    <p>Cloudflare est prévu pour servir le frontend et le Worker ; l’hébergement de Martin et de PostGIS reste à déterminer. Le navigateur contacte aussi directement OpenFreeMap pour le fond, Photon pour les recherches, UNPKG pour MapLibre et Google Fonts pour les polices de la carte. Ces services reçoivent les informations nécessaires aux requêtes, notamment l’adresse IP et des données techniques. Leurs rôles et traitements propres dépendent de leurs conditions : <a href="https://openfreemap.org/privacy/">confidentialité OpenFreeMap</a>, <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> et <a href="https://policies.google.com/privacy">Google</a>. Les conditions de Photon et d’UNPKG doivent être vérifiées pour le déploiement retenu.</p>
+    <h2>Durées de conservation</h2>
+    <p>Journaux d’accès et de sécurité, par fournisseur et finalité : <span data-legal-field="logRetention">À préciser avant la mise en production.</span><br>
+      Correspondance et demandes de droits : <span data-legal-field="contactRetention">À préciser avant la mise en production.</span></p>
+    <p>Les durées et pratiques propres aux prestataires indépendants sont décrites dans leurs politiques respectives.</p>
+    <h2>Transferts internationaux</h2>
+    <p>Des prestataires peuvent traiter des données hors de l’Espace économique européen. Pays concernés, destinataires et garanties applicables au déploiement : <span data-legal-field="transferDetails">À préciser avant la mise en production.</span> Une copie ou information sur les garanties peut être demandée à l’adresse de contact.</p>
+    <h2>Cookies et traceurs</h2>
+    <p>Le code Mudrock examiné ne met pas en place de mesure d’audience ni de cookie publicitaire. Les éventuels traceurs des services activés, notamment Cloudflare et les services tiers, doivent être vérifiés selon la configuration effective. Si un traceur nécessite un consentement, celui-ci doit être recueilli avant son activation et pouvoir être retiré aussi facilement.</p>
+    <h2>Vos droits</h2>
+    <p>Selon les conditions légales, vous disposez de droits d’accès, de rectification, d’effacement, de limitation, d’opposition et de portabilité, ainsi que du droit de retirer un consentement lorsqu’un traitement repose sur celui-ci. Vous pouvez aussi définir des directives relatives à vos données après votre décès. Écrivez à <a href="mailto:contact@mudrock.fr">contact@mudrock.fr</a> ; une preuve d’identité peut être demandée en cas de doute raisonnable. Une réponse est apportée en principe sous un mois, délai pouvant être prolongé dans les conditions légales.</p>
+    <p>Vous pouvez introduire une réclamation auprès de la <a href="https://www.cnil.fr/fr/plaintes">CNIL</a> ou de l’autorité compétente. Les données sont fournies pour accéder au service ou répondre à votre demande ; sans elles, ces opérations peuvent être impossibles. Le code examiné ne prévoit pas de décision individuelle automatisée produisant des effets juridiques ou similaires.</p>
+  </main>
+  <footer><a href="/">Mudrock · Carte</a></footer>
+</body>
+</html>

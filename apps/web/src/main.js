@@ -1,9 +1,11 @@
 import { availableFilters, bindFilters, restoreFilters, selectedFilters, tileUrl } from "./filters.js";
 import { bindPlaceSearch } from "./search.js";
 import { createShareControl, readSharedState } from "./share.js";
+import { bindLegalPanel } from "./legal-panel.js";
 
 const status = document.querySelector("#status");
 const layerId = "trails-lines";
+bindLegalPanel();
 document.querySelector("#filters-panel").open = !window.matchMedia("(max-width: 600px)").matches;
 let map;
 
@@ -37,7 +39,9 @@ async function start() {
     center: shared.center ?? config.center,
     zoom: shared.zoom ?? config.zoom,
     style,
+    attributionControl: false,
   });
+  map.addControl(new maplibregl.AttributionControl({ compact: false }), "bottom-right");
   map.addControl(new maplibregl.NavigationControl(), "bottom-right");
   let tileError = basemapError;
   if (basemapError) {
