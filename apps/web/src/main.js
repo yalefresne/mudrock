@@ -1,4 +1,4 @@
-import { bindFilters, tileUrl } from "./filters.js";
+import { bindFilters, selectedFilters, tileUrl } from "./filters.js";
 
 const status = document.querySelector("#status");
 const layerId = "trails-lines";
@@ -10,29 +10,34 @@ async function start() {
   if (!response.ok) throw new Error("La configuration de la carte est indisponible.");
   const config = await response.json();
 
+  let style;
+  let basemapError = false;
+  try {
+    const basemap = await fetch("https://tiles.openfreemap.org/styles/liberty");
+    if (!basemap.ok) throw new Error(`Fond de carte : HTTP ${basemap.status}`);
+    style = await basemap.json();
+  } catch (error) {
+    console.error("Fond de carte inaccessible", error);
+    basemapError = true;
+    style = {
+      version: 8,
+      sources: {},
+      layers: [{ id: "background", type: "background", paint: { "background-color": "#e4e9dc" } }],
+    };
+  }
+
   map = new maplibregl.Map({
     container: "map",
     center: config.center,
     zoom: config.zoom,
-    style: {
-      version: 8,
-      sources: {
-        osm: {
-          type: "raster",
-          tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
-          tileSize: 256,
-          maxzoom: 19,
-          attribution: 'Données de terrain · &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
-        },
-      },
-      layers: [
-        { id: "background", type: "background", paint: { "background-color": "#e4e9dc" } },
-        { id: "osm", type: "raster", source: "osm" },
-      ],
-    },
+    style,
   });
   map.addControl(new maplibregl.NavigationControl(), "bottom-right");
-  let tileError = false;
+  let tileError = basemapError;
+  if (basemapError) {
+    status.textContent = "Le fond de carte est inaccessible. Les chemins restent disponibles.";
+    status.classList.add("error");
+  }
   map.on("error", (event) => {
     console.error("Erreur cartographique", event.error);
     tileError = true;
@@ -40,7 +45,15 @@ async function start() {
     status.classList.add("error");
   });
   map.on("load", () => {
-    map.addSource("trails", { type: "vector", tiles: [tileUrl(config.martinUrl)], minzoom: 0, maxzoom: 22 });
+    map.addSource("trails", {
+      type: "vector",
+      tiles: [tileUrl(config.martinUrl, selectedFilters())],
+      minzoom: 0,
+      maxzoom: 22,
+      attribution: 'Données de terrain · &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+    });
+    const firstLabel = map.getStyle().layers.find((layer) =>
+      layer.type === "symbol" && layer.layout?.["text-field"] != null);
     map.addLayer({
       id: layerId,
       type: "line",
@@ -54,11 +67,13 @@ async function start() {
         "line-width": ["interpolate", ["linear"], ["zoom"], 8, 1.5, 15, 3.5],
         "line-opacity": 0.9,
       },
-    });
+    }, firstLabel?.id);
     const unbind = bindFilters(map, config.martinUrl, () => {
-      tileError = false;
-      status.classList.remove("error");
-      status.textContent = "Chargement des chemins…";
+      tileError = basemapError;
+      if (!basemapError) {
+        status.classList.remove("error");
+        status.textContent = "Chargement des chemins…";
+      }
     });
     map.once("remove", unbind);
     map.on("click", layerId, (event) => {

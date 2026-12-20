@@ -6,6 +6,13 @@ export function tileUrl(base, filters = {}) {
   return url.href.replaceAll("%7B", "{").replaceAll("%7D", "}");
 }
 
+export function selectedFilters() {
+  return Object.fromEntries([...document.querySelectorAll(".filter")].map((field) => [
+    field.dataset.filter,
+    [...field.querySelectorAll("input:checked")].map((input) => input.value),
+  ]));
+}
+
 export function bindFilters(map, base, onChange) {
   const fields = [...document.querySelectorAll(".filter")];
 
@@ -14,11 +21,9 @@ export function bindFilters(map, base, onChange) {
     field.querySelector(".filter-toggle").setAttribute("aria-expanded", "false");
   }
 
-  function update() {
-    const filters = {};
+  function render() {
     for (const field of fields) {
       const selected = [...field.querySelectorAll("input:checked")];
-      filters[field.dataset.filter] = selected.map((input) => input.value);
       const chips = field.querySelector(".filter-chips");
       chips.replaceChildren(...selected.map((input) => {
         const label = input.parentElement.textContent.trim();
@@ -37,8 +42,12 @@ export function bindFilters(map, base, onChange) {
       }));
       field.classList.toggle("has-selection", selected.length > 0);
     }
+  }
+
+  function update() {
+    render();
     onChange();
-    map.getSource("trails").setTiles([tileUrl(base, filters)]);
+    map.getSource("trails").setTiles([tileUrl(base, selectedFilters())]);
   }
 
   function onClick(event) {
@@ -80,6 +89,7 @@ export function bindFilters(map, base, onChange) {
   }
   document.addEventListener("click", onOutsideClick);
   document.addEventListener("keydown", onKeydown);
+  render();
   return () => {
     for (const field of fields) {
       field.removeEventListener("click", onClick);
