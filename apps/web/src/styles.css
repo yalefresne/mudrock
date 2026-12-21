@@ -64,7 +64,7 @@ h1 em { color: #3a4c2c; font-weight: 400; }
 .track { background: #b86435; } .path { background: #275d49; } .footway { background: #397db1; } .bridleway { background: #9259a3; }
 #status { margin: 22px 0 0; padding-top: 14px; border-top: 1px solid #e5e9e1; color: #829287; font-size: 11px; line-height: 1.45; }
 #status.error { color: #a63e30; }
-.legal-links { display: flex; flex-wrap: wrap; gap: 5px 9px; margin-top: 12px; font-size: 11px; }
+.legal-links { display: flex; flex-wrap: wrap; gap: 5px 9px; margin-top: 22px; font-size: 11px; }
 .legal-links a { color: #425f4c; letter-spacing: .01em; text-decoration: none; -webkit-text-stroke: .3px #dfe7dc; }
 .legal-links a:hover, .legal-links a:focus-visible { -webkit-text-stroke: .3px currentColor; }
 .legal-links a:focus-visible { outline: 2px solid #618462; outline-offset: 2px; }
